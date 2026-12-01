@@ -5,7 +5,7 @@ Tomas Colombo, Franco Cerana, Juan manuel Ayala y Manuel Ibarbia.
 
 ## Estado del trabajo
 
-Está resuelto el **problema 1** completo: segmentación automática de monedas y dados de `Assets/monedas.jpg` (1.a), clasificación y conteo de monedas (1.b) y valor de la cara superior de cada dado (1.c). El problema 2 está pendiente. El informe en Markdown es parcial y deberá ampliarse a medida que se desarrollen los demás puntos; antes de la entrega debe exportarse a PDF.
+Está resuelto el **problema 1** completo: segmentación automática de monedas y dados de `Assets/monedas.jpg` (1.a), clasificación y conteo de monedas (1.b) y valor de la cara superior de cada dado (1.c). Del problema 2 está resuelto el punto 2.a (detección y segmentación de la placa patente en `Assets/img01.png` a `img12.png`); el punto 2.b está pendiente. El informe en Markdown es parcial y deberá ampliarse a medida que se desarrollen los demás puntos; antes de la entrega debe exportarse a PDF.
 
 ## Requisitos
 
@@ -55,15 +55,31 @@ Resumen del procedimiento:
 
 Los umbrales del factor de forma y de los puntos de los dados se ajustaron a la imagen suministrada, en la escala de trabajo de 1200 píxeles.
 
+## Ejecutar el ejercicio 2.a
+
+```powershell
+../entorno_tp2/Scripts/python ejercicio_2/deteccion_2a.py
+```
+
+Procesa las doce imágenes `Assets/img01.png` a `Assets/img12.png` y guarda en `Assets/resultados/ejercicio_2a/`, para cada una, la figura con las etapas (`imgXX_etapas.png`) y la placa segmentada (`imgXX_placa.png`), y además una grilla con las doce placas (`resumen_placas.png`). Por consola se informan los descriptores de cada candidato y si fue aceptado como placa.
+
+Resumen del procedimiento:
+
+- **Candidatos:** top-hat 9 × 9 para conservar los detalles claros pequeños (caracteres y marco de la placa), umbral de Otsu, clausura 7 × 3, rellenado de huecos por reconstrucción morfológica y apertura 11 × 7; cada región restante con área de rectángulo base entre 400 y 8000 píxeles² es un candidato.
+- **Validación:** alargamiento (ancho / alto) entre 1.4 y 3.0, media de la clase oscura de Otsu (fondo de la placa) menor o igual a 63 y al menos 2 componentes conectadas con forma de caracter (alto / ancho entre 1.5 y 3.0). Resultado: placa detectada en las 12 imágenes.
+
+Los parámetros se ajustaron a las imágenes suministradas (640 × 360 píxeles) y suponen el formato de patente con fondo negro y caracteres blancos.
+
 ## Informe
 
-El informe parcial se edita en `informe_TP2.md` y utiliza las imágenes de `Assets/resultados/ejercicio_1a/` y `Assets/resultados/ejercicio_1bc/`. Al completar el trabajo, exportarlo a PDF y verificar que las imágenes se visualicen correctamente. El PDF es obligatorio para la entrega.
+El informe parcial se edita en `informe_TP2.md` y utiliza las imágenes de `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/` y `Assets/resultados/ejercicio_2a/`. Al completar el trabajo, exportarlo a PDF y verificar que las imágenes se visualicen correctamente. El PDF es obligatorio para la entrega.
 
 ## Organización y continuidad
 
 - `ejercicio_1/segmentacion_1a.py`: punto 1.a. La función `segmentar` devuelve imágenes intermedias y contornos en la escala de trabajo.
 - `ejercicio_1/clasificacion_1bc.py`: puntos 1.b y 1.c, a partir de los contornos de `segmentar`.
-- `Assets/resultados/ejercicio_1a/` y `Assets/resultados/ejercicio_1bc/`: resultados reproducibles e imágenes incluidas en el informe.
+- `ejercicio_2/deteccion_2a.py`: punto 2.a. La función `detectar_placa` devuelve las etapas intermedias, los candidatos con sus descriptores y la caja de la placa.
+- `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/` y `Assets/resultados/ejercicio_2a/`: resultados reproducibles e imágenes incluidas en el informe.
 - `Assets/monedas.jpg`, `Assets/img01.png` a `Assets/img12.png`: imágenes provistas para los problemas 1 y 2.
 - `material/`: apuntes suministrados, conservados en Markdown para cumplir los formatos de entrega.
 - `Assets/TUIA_PDI_TP2_2026_C2 (1).pdf`: enunciado original; `informe_TP2.md`: informe parcial editable.

@@ -1,6 +1,6 @@
 # Trabajo práctico 2
 
-## Informe parcial: problema 1
+## Informe parcial: problemas 1 y 2.a
 
 **Universidad Nacional de Rosario**  
 Facultad de Ciencias Exactas, Ingeniería y Agrimensura  
@@ -11,7 +11,7 @@ Procesamiento de Imágenes I · 2026
 
 ## Alcance
 
-Se presenta la resolución completa del problema 1: la segmentación automática de las monedas y los dados de la imagen provista (punto 1.a), la clasificación y el conteo de las monedas (punto 1.b) y la determinación del valor de la cara superior de cada dado (punto 1.c). El problema de patentes queda pendiente.
+Se presenta la resolución completa del problema 1: la segmentación automática de las monedas y los dados de la imagen provista (punto 1.a), la clasificación y el conteo de las monedas (punto 1.b) y la determinación del valor de la cara superior de cada dado (punto 1.c). Del problema de patentes se presenta la detección y segmentación automática de la placa (punto 2.a); la segmentación de los caracteres (punto 2.b) queda pendiente.
 
 ## Problema y dificultades
 
@@ -170,3 +170,78 @@ El valor del dado es la cantidad de objetos que superan ambos filtros.
 El factor de forma es suficiente para distinguir monedas de dados porque solo depende de la geometría y no del tamaño ni del color; la diferencia entre ambos grupos es clara en esta imagen. Una vez separadas, las monedas se clasifican correctamente agrupando sus áreas con K-means, ya que los tres tipos tienen diámetros distintos y todas están a la misma distancia de la cámara. Para los dados, la combinación de umbralado de Otsu, componentes conectadas y los filtros de área y factor de forma permite descartar los puntos de las caras laterales y las sombras, y obtener el valor correcto de ambos.
 
 La clasificación con K-means evita fijar umbrales de área: si cambian la distancia de la cámara o la resolución, los clusters se reubican solos, siempre que haya monedas de los tres tipos en la imagen. El umbral del factor de forma no depende de la escala, pero los filtros de área de los puntos de los dados, igual que los del punto 1.a, se ajustaron a esta imagen. Si hubiera monedas de igual tamaño y distinto valor, sería necesario agregar un descriptor de color (por ejemplo, el tono en HSV).
+
+## Punto 2.a: detección y segmentación de la placa patente
+
+El script `ejercicio_2/deteccion_2a.py` procesa las doce imágenes `img01.png` a `img12.png` (640 × 360 píxeles). Para cada una guarda en `Assets/resultados/ejercicio_2a/` una figura con todas las etapas y el recorte de la placa, e informa por consola los descriptores de cada candidato.
+
+### Problema y dificultades
+
+Todas las patentes son del formato con fondo negro, caracteres blancos y marco claro. Ocupan una parte pequeña de la imagen (entre 43 y 100 píxeles de ancho), algunas están inclinadas por la perspectiva y una (img12) está en sombra. La escena contiene muchas otras estructuras claras y con bordes marcados: parrillas, cromados, ópticas, logos y adoquines. Por eso la placa no se busca en un solo paso: primero se generan regiones candidatas y después se valida cada una con descriptores.
+
+### 1. Realce de detalles claros: top-hat y umbral
+
+Se aplica a la imagen en grises una transformación top-hat (unidad 6, página 36) con un elemento rectangular de 9 × 9: la imagen menos su apertura. El resultado conserva los detalles claros más chicos que el elemento, como los caracteres (trazos de 2 a 3 píxeles) y el marco de la placa, y elimina las zonas claras extensas, como la carrocería. Sobre el top-hat se aplica un umbral global con el método de Otsu (unidad 3, páginas 57 y 58).
+
+### 2. Formación de las regiones candidatas
+
+Los caracteres y el marco quedan como trazos separados. Se los une en un bloque con tres operaciones morfológicas de la unidad 6:
+
+- **Clausura 7 × 3** (página 17): une caracteres vecinos separados por pocos píxeles.
+- **Rellenado de huecos por reconstrucción** (página 29): el marcador vale 255 − f en el borde de la imagen y 0 en el resto; g = [R_fc(fm)]^c completa el interior de la placa.
+- **Apertura 11 × 7** (página 16): elimina las estructuras más finas que el elemento, como cromados, bordes del paragolpes y reflejos, y conserva los bloques compactos.
+
+Cada región resultante cuyo rectángulo base (unidad 7, página 19) tiene un área entre 400 y 8000 píxeles² es un candidato. En las doce imágenes se obtienen entre 1 y 11 candidatos (75 en total).
+
+![Etapas de la detección en img05](Assets/resultados/ejercicio_2a/img05_etapas.png)
+
+*Figura 14. Etapas de la detección en img05: top-hat, umbral, clausura, rellenado, apertura, candidatos (rojo: rechazados; verde: aceptado) y placa segmentada.*
+
+### 3. Validación de los candidatos
+
+Se descartan los candidatos que no cumplen alguna de estas tres condiciones:
+
+| Descriptor | Definición | Condición | Justificación |
+|---|---|---|---|
+| Alargamiento | Ancho / alto del rectángulo base (unidad 7, página 22) | Entre 1.4 y 3.0 | La placa mide 294 × 129 mm (2.3); se toleran perspectiva y marco |
+| μ0 | Media de la clase oscura de Otsu en el interior del candidato (unidad 3, página 57) | ≤ 63 | El fondo de la placa es negro |
+| Caracteres | Componentes conectadas (unidad 3, páginas 15 a 19) con alto / ancho entre 1.5 y 3.0 (`material/info_patentes.md`) y alto ≥ 40 % del interior | ≥ 2 | La placa contiene texto |
+
+El interior se obtiene descartando un 8 % del ancho y un 15 % del alto en cada lado, para no incluir el marco claro. Antes de contar los caracteres se aplica una apertura de 2 × 2 (unidad 6, página 16), que corta los enlaces finos que en algunas placas unen los caracteres con el marco, como en img11.
+
+Los tres criterios se complementan. Los candidatos con alargamiento adecuado y fondo oscuro que no son placas tienen 0 caracteres; los dos candidatos que no son placas y tienen 2 o más componentes con forma de caracter (en img05 e img09) se descartan por alargamiento, porque son regiones más altas que anchas. Las placas tienen μ0 entre 25.8 y 57.6; entre los candidatos con alargamiento adecuado, el rechazado por fondo con menor μ0 vale 69.2 (img09).
+
+Si hubiera más de un candidato aceptado, se elegiría el de más caracteres; en las doce imágenes se acepta uno solo. Como la apertura redondea las esquinas del bloque, el recorte final agrega un margen del 10 % del ancho y del 15 % del alto en cada lado, sin salir de la imagen.
+
+![Etapas de la detección en img11](Assets/resultados/ejercicio_2a/img11_etapas.png)
+
+*Figura 15. Etapas de la detección en img11: la placa está inclinada y sus caracteres tocan el marco; la apertura de 2 × 2 permite contar 2 caracteres y aceptarla.*
+
+### 4. Resultados del punto 2.a
+
+| Imagen | Candidatos | Alargamiento | μ0 | Caracteres | Placa (x, y, ancho × alto) |
+|---|---|---|---|---|---|
+| img01 | 11 | 1.64 | 48.1 | 4 | 329, 123, 86 × 58 |
+| img02 | 10 | 1.94 | 43.6 | 4 | 316, 187, 80 × 44 |
+| img03 | 7 | 1.90 | 46.9 | 6 | 227, 169, 94 × 53 |
+| img04 | 5 | 1.62 | 37.8 | 4 | 308, 167, 92 × 61 |
+| img05 | 9 | 1.55 | 42.7 | 5 | 246, 103, 92 × 63 |
+| img06 | 4 | 2.38 | 26.2 | 4 | 273, 172, 120 × 54 |
+| img07 | 2 | 2.33 | 32.3 | 4 | 250, 156, 75 × 35 |
+| img08 | 3 | 2.00 | 57.6 | 4 | 180, 195, 86 × 46 |
+| img09 | 10 | 2.28 | 25.8 | 4 | 355, 222, 98 × 46 |
+| img10 | 1 | 2.35 | 33.3 | 5 | 288, 246, 87 × 41 |
+| img11 | 9 | 2.00 | 46.8 | 2 | 249, 198, 80 × 43 |
+| img12 | 4 | 2.26 | 39.2 | 2 | 326, 189, 51 × 25 |
+
+Los descriptores corresponden al candidato aceptado; la última columna, al recorte final con margen. La placa se detecta y se segmenta en las **12 imágenes**.
+
+![Placas segmentadas](Assets/resultados/ejercicio_2a/resumen_placas.png)
+
+*Figura 16. Placa segmentada en cada una de las doce imágenes.*
+
+### Conclusiones del punto 2.a
+
+El top-hat resulta adecuado para este problema porque la placa se caracteriza por detalles claros y pequeños (caracteres y marco) sobre un fondo oscuro, independientemente del color del vehículo. Las operaciones morfológicas posteriores convierten esos trazos en bloques compactos, y los descriptores permiten distinguir la placa del resto de las estructuras: su forma (alargamiento), su fondo negro (μ0) y la presencia de caracteres (componentes conectadas).
+
+Los tamaños de los elementos estructurantes y los umbrales se ajustaron a estas imágenes, donde todas las placas tienen una escala similar. El método supone el formato de fondo negro con caracteres blancos: una patente del formato Mercosur, de fondo blanco, no se detectaría sin invertir la imagen antes del top-hat y el criterio de μ0. En img12, con la placa en sombra, el bloque detectado abarca solo la zona de los caracteres; el margen del recorte permite recuperar la placa completa.
