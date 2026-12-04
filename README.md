@@ -74,15 +74,37 @@ Los parámetros se ajustaron a las imágenes suministradas (640 × 360 píxeles)
 
 El informe parcial se edita en `informe_TP2.md` y utiliza las imágenes de `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/` y `Assets/resultados/ejercicio_2a/`. Al completar el trabajo, exportarlo a PDF y verificar que las imágenes se visualicen correctamente. El PDF es obligatorio para la entrega.
 
+## Ejecutar el ejercicio 2.b
+
+&gt; **Prerrequisito:** haber ejecutado previamente `ejercicio_2/deteccion_2a.py` para generar las placas recortadas en `Assets/resultados/ejercicio_2a/`.
+
+```
+../entorno_tp2/Scripts/python ejercicio_2/segmentacion_2b.py
+
+```
+
+Procesa las placas detectadas (`Assets/resultados/ejercicio_2a/imgXX_placa.png`) y guarda en `Assets/resultados/ejercicio_2b/`, para cada una, la figura con las etapas y los caracteres ordenados (`imgXX_caracteres.png`) y cada carácter recortado individualmente (`imgXX_char_1.png`, etc.). Por consola se informa la cantidad de caracteres segmentados junto con sus coordenadas, tamaño y relación de aspecto.
+
+Resumen del procedimiento:
+
+* **Preprocesamiento:** reescalado bicúbico 3 × para preservar los espacios finos, recorte interior (6 % horizontal, 12 % vertical), umbralado adaptativo gaussiano, apertura 2 × 2 y limpieza selectiva de restos del marco en los bordes.
+* **Segmentación y filtrado:** etiquetado de componentes conectadas (8-vecinos), filtrado por área mínima, altura relativa (0.22 a 0.75), solidez (≥ 0.25), relación de aspecto (1.1 a 4.5), consistencia de altura respecto a la mediana (0.72 a 1.30) y alineación vertical; separación de pares pegados por mínimo de proyección vertical y ordenamiento de izquierda a derecha. Resultado: los 6 caracteres segmentados en las 12 imágenes.
+
+## Informe
+
+El informe parcial se edita en `informe_TP2.md` y utiliza las imágenes de `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/`, `Assets/resultados/ejercicio_2a/` y `Assets/resultados/ejercicio_2b/`. Al completar el trabajo, exportarlo a PDF y verificar que las imágenes se visualicen correctamente. El PDF es obligatorio para la entrega.
+
+
 ## Organización y continuidad
 
-- `ejercicio_1/segmentacion_1a.py`: punto 1.a. La función `segmentar` devuelve imágenes intermedias y contornos en la escala de trabajo.
-- `ejercicio_1/clasificacion_1bc.py`: puntos 1.b y 1.c, a partir de los contornos de `segmentar`.
-- `ejercicio_2/deteccion_2a.py`: punto 2.a. La función `detectar_placa` devuelve las etapas intermedias, los candidatos con sus descriptores y la caja de la placa.
-- `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/` y `Assets/resultados/ejercicio_2a/`: resultados reproducibles e imágenes incluidas en el informe.
-- `Assets/monedas.jpg`, `Assets/img01.png` a `Assets/img12.png`: imágenes provistas para los problemas 1 y 2.
-- `material/`: apuntes suministrados, conservados en Markdown para cumplir los formatos de entrega.
-- `Assets/TUIA_PDI_TP2_2026_C2 (1).pdf`: enunciado original; `informe_TP2.md`: informe parcial editable.
-- `documentacion.md`: decisiones de implementación y continuidad.
+* `ejercicio_1/segmentacion_1a.py`: punto 1.a. La función `segmentar` devuelve imágenes intermedias y contornos en la escala de trabajo.
+* `ejercicio_1/clasificacion_1bc.py`: puntos 1.b y 1.c, a partir de los contornos de `segmentar`.
+* `ejercicio_2/deteccion_2a.py`: punto 2.a. La función `detectar_placa` devuelve las etapas intermedias, los candidatos con sus descriptores y la caja de la placa.
+* `ejercicio_2/segmentacion_2b.py`: punto 2.b. La función `segmentar_caracteres` devuelve las etapas intermedias, las cajas delimitadoras y los caracteres recortados.
+* `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/`, `Assets/resultados/ejercicio_2a/` y `Assets/resultados/ejercicio_2b/`: resultados reproducibles e imágenes incluidas en el informe.
+* `Assets/monedas.jpg`, `Assets/img01.png` a `Assets/img12.png`: imágenes provistas para los problemas 1 y 2.
+* `material/`: apuntes suministrados, conservados en Markdown para cumplir los formatos de entrega.
+* `Assets/TUIA_PDI_TP2_2026_C2 (1).pdf`: enunciado original; `informe_TP2.md`: informe parcial editable.
+* `documentacion.md`: decisiones de implementación y continuidad.
 
 La entrega solo admite `.jpg`, `.png`, `.py`, `.pdf` y `.md`. Mantener entornos, cachés y archivos temporales fuera del repositorio; verificar los archivos agregados antes de publicar. No se incluyen notebooks ni archivos de dependencias `.txt`.
