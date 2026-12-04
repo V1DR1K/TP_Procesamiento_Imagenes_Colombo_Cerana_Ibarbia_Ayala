@@ -181,8 +181,7 @@ Todas las patentes son del formato con fondo negro, caracteres blancos y marco c
 
 ### 1. Realce de detalles claros: top-hat y umbral
 
-Se aplica a la imagen en grises una transformación top-hat (unidad 6, página 36) con un elemento rectangular de 9 × 9: la imagen menos su apertura. El resultado conserva los detalles claros más chicos que el elemento, como los caracteres (trazos de 2 a 3 píxeles) y el marco de la placa, y elimina las zonas claras extensas, como la carrocería. Sobre el top-hat se aplica un umbral global con el método de Otsu (unidad 3, páginas 57 y 58).
-
+Se aplica a la imagen en grises una transformación top-hat con un elemento rectangular de 9 × 9: la imagen menos su apertura. El resultado conserva los detalles claros más chicos que el elemento, como los caracteres (trazos de 2 a 3 píxeles) y el marco de la placa, y elimina las zonas claras extensas, como la carrocería. Sobre el top-hat se aplica un umbral global con el método de Otsu.
 ### 2. Formación de las regiones candidatas
 
 Los caracteres y el marco quedan como trazos separados. Se los une en un bloque con tres operaciones morfológicas de la unidad 6:
@@ -191,7 +190,7 @@ Los caracteres y el marco quedan como trazos separados. Se los une en un bloque 
 - **Rellenado de huecos por reconstrucción** (página 29): el marcador vale 255 − f en el borde de la imagen y 0 en el resto; g = [R_fc(fm)]^c completa el interior de la placa.
 - **Apertura 11 × 7** (página 16): elimina las estructuras más finas que el elemento, como cromados, bordes del paragolpes y reflejos, y conserva los bloques compactos.
 
-Cada región resultante cuyo rectángulo base (unidad 7, página 19) tiene un área entre 400 y 8000 píxeles² es un candidato. En las doce imágenes se obtienen entre 1 y 11 candidatos (75 en total).
+Cada región resultante cuyo rectángulo base tiene un área entre 400 y 8000 píxeles² es un candidato. En las doce imágenes se obtienen entre 1 y 11 candidatos (75 en total).
 
 ![Etapas de la detección en img05](Assets/resultados/ejercicio_2a/img05_etapas.png)
 
@@ -203,11 +202,11 @@ Se descartan los candidatos que no cumplen alguna de estas tres condiciones:
 
 | Descriptor | Definición | Condición | Justificación |
 |---|---|---|---|
-| Alargamiento | Ancho / alto del rectángulo base (unidad 7, página 22) | Entre 1.4 y 3.0 | La placa mide 294 × 129 mm (2.3); se toleran perspectiva y marco |
-| μ0 | Media de la clase oscura de Otsu en el interior del candidato (unidad 3, página 57) | ≤ 63 | El fondo de la placa es negro |
-| Caracteres | Componentes conectadas (unidad 3, páginas 15 a 19) con alto / ancho entre 1.5 y 3.0 (`material/info_patentes.md`) y alto ≥ 40 % del interior | ≥ 2 | La placa contiene texto |
+| Alargamiento | Ancho / alto del rectángulo base | Entre 1.4 y 3.0 | La placa mide 294 × 129 mm (2.3); se toleran perspectiva y marco |
+| μ0 | Media de la clase oscura de Otsu en el interior del candidato | ≤ 63 | El fondo de la placa es negro |
+| Caracteres | Componentes conectadas con alto / ancho entre 1.5 y 3.0 (`material/info_patentes.md`) y alto ≥ 40 % del interior | ≥ 2 | La placa contiene texto |
 
-El interior se obtiene descartando un 8 % del ancho y un 15 % del alto en cada lado, para no incluir el marco claro. Antes de contar los caracteres se aplica una apertura de 2 × 2 (unidad 6, página 16), que corta los enlaces finos que en algunas placas unen los caracteres con el marco, como en img11.
+El interior se obtiene descartando un 8 % del ancho y un 15 % del alto en cada lado, para no incluir el marco claro. Antes de contar los caracteres se aplica una apertura de 2 × 2 que corta los enlaces finos que en algunas placas unen los caracteres con el marco, como en img11.
 
 Los tres criterios se complementan. Los candidatos con alargamiento adecuado y fondo oscuro que no son placas tienen 0 caracteres; los dos candidatos que no son placas y tienen 2 o más componentes con forma de caracter (en img05 e img09) se descartan por alargamiento, porque son regiones más altas que anchas. Las placas tienen μ0 entre 25.8 y 57.6; entre los candidatos con alargamiento adecuado, el rechazado por fondo con menor μ0 vale 69.2 (img09).
 
@@ -245,3 +244,70 @@ Los descriptores corresponden al candidato aceptado; la última columna, al reco
 El top-hat resulta adecuado para este problema porque la placa se caracteriza por detalles claros y pequeños (caracteres y marco) sobre un fondo oscuro, independientemente del color del vehículo. Las operaciones morfológicas posteriores convierten esos trazos en bloques compactos, y los descriptores permiten distinguir la placa del resto de las estructuras: su forma (alargamiento), su fondo negro (μ0) y la presencia de caracteres (componentes conectadas).
 
 Los tamaños de los elementos estructurantes y los umbrales se ajustaron a estas imágenes, donde todas las placas tienen una escala similar. El método supone el formato de fondo negro con caracteres blancos: una patente del formato Mercosur, de fondo blanco, no se detectaría sin invertir la imagen antes del top-hat y el criterio de μ0. En img12, con la placa en sombra, el bloque detectado abarca solo la zona de los caracteres; el margen del recorte permite recuperar la placa completa.
+
+## Punto 2.b: segmentación de los caracteres de la placa
+
+El script `ejercicio_2/segmentacion_2b.py` toma los doce recortes generados en el punto anterior (`Assets/resultados/ejercicio_2a/img01_placa.png` a `img12_placa.png`). Para cada placa guarda en `Assets/resultados/ejercicio_2b/` una figura con las etapas intermedias y los caracteres ordenados (`imgXX_caracteres.png`), junto con cada carácter binarizado de forma individual (`imgXX_char_1.png` a `imgXX_char_6.png`), e informa por consola las coordenadas, dimensiones y relación de aspecto de cada componente segmentada.
+
+### Problema y dificultades
+
+Aunque las placas ya están recortadas, segmentar sus seis caracteres presenta cuatro dificultades concretas derivadas de la resolución y la captura:
+
+* **Baja resolución y cercanía con el marco:** los recortes miden entre 51 × 25 y 120 × 54 píxeles (tabla del punto 2.a). En placas chicas como `img01` (86 × 58 píxeles), la separación entre los caracteres y el marco blanco inferior es de apenas 1 píxel, por lo que una binarización global tiende a fusionarlos en una única componente.
+* **Caracteres en los extremos:** en placas ajustadas como `img12`, las letras laterales (`B` y `7`) rozan los bordes del recorte interior; una eliminación ingenua de componentes conectadas al borde borra caracteres válidos.
+* **Inclinación y restos del marco:** la perspectiva hace que el primer y el último carácter queden a distinta altura vertical (como en `img03`), mientras que fragmentos de la leyenda superior (*ARGENTINA*) o líneas del marco inferior pueden quedar sueltos tras binarizar.
+* **Caracteres contiguos unidos:** por la baja resolución original o el trazo grueso de ciertos dígitos, dos caracteres vecinos pueden quedar unidos horizontalmente en una sola componente (como el par `22` en `img10`).
+
+### 1\. Reescalado y recorte interior
+
+Antes de umbralizar, se aplica un reescalado bicúbico de factor 3× sobre cada placa recortada. Este aumento de resolución preserva los espacios finos entre trazos y evita que la limpieza morfológica posterior erosione letras delgadas. Luego se descarta un margen exterior fijo (6 % del ancho y 12 % del alto a cada lado) para remover la mayor parte del marco claro de la patente y se convierte el interior a escala de grises.
+
+### 2\. Umbralado adaptativo y limpieza morfológica
+
+En las primeras pruebas se evaluaron dos alternativas globales: Otsu directo y top-hat seguido de Otsu. Ambas resultaron sensibles al brillo desigual del marco y fusionaban caracteres con el borde en placas como `img01`, `img03`, `img08`, `img10` y `img11`.
+
+Para evitar esa fusión se adoptó un pipeline local en tres pasos:
+
+* **Umbralado adaptativo gaussiano** calcula un umbral por vecindad con tamaño de bloque impar proporcional a la altura del recorte (`round(0.35 × h) | 1`) y constante `C = -15`. Al depender del entorno inmediato de cada píxel, separa los trazos blancos del fondo negro sin que el marco claro arrastre el umbral de los caracteres vecinos.
+* **Apertura 2 × 2** elimina ruido puntual aislado y corta puentes finos de 1 píxel que pudieran quedar entre letras o con el borde.
+* **Limpieza selectiva de bordes:** inspecciona únicamente las componentes que tocan el perímetro del recorte interior y las elimina solo si su geometría corresponde a un fragmento de marco o ruido (ancho &gt; 30 % o &lt; 3 % del recorte, alto &gt; 80 % o &lt; 18 %, o relación alto/ancho fuera de `[0.85, 5.0]`), conservando caracteres reales que rozan los límites laterales o inferiores, como en `img12`.
+
+### 3\. Etiquetado, filtrado geométrico y separación de pares pegados
+
+Sobre la imagen binaria limpia se aplica etiquetado de componentes conectadas con 8-conectividad para preservar trazos diagonales continuos. Cada componente se evalúa con los siguientes criterios:
+
+| Descriptor / Criterio  | Definición                                  | Condición                             | Justificación                                                             |
+| ---------------------- | ------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------- |
+| Área mínima            | Píxeles de la componente                    | ≥ max(30, 0.0025 × área interior)     | Descarta manchas o ruido residual                                         |
+| Altura relativa        | Alto de la caja / alto del recorte interior | Entre 0.22 y 0.75                     | Filtra fragmentos pequeños de la leyenda superior y barras del marco      |
+| Solidez                | Área de la componente / área de su caja     | ≥ 0.25                                | Descarta líneas delgadas o trazos en L del marco                          |
+| Relación de aspecto    | Alto / ancho de la caja                     | Entre 1.1 y 4.5 (caracter individual) | Abarca desde caracteres anchos (`M`, `W`) hasta angostos (`1`, `I`)       |
+| Consistencia de altura | Alto respecto a la mediana de candidatos    | Entre 0.72 × mediana y 1.30 × mediana | Elimina restos del marco más bajos o altos que la tipografía              |
+| Alineación vertical    | Distancia del centroide `y` a la mediana    | ≤ 0.30 × alto del recorte interior    | Descarta ruido superior/inferior tolerando la inclinación por perspectiva |
+
+Cuando una componente cumple los criterios de área, altura y solidez pero presenta una relación de aspecto entre `0.50` y `1.1`, se la trata como un par de caracteres pegados horizontalmente. Si su altura y alineación vertical coinciden con la mediana de los caracteres individuales de esa placa, se busca el mínimo de la proyección vertical (suma por columnas) en el tercio central de la caja (`35 %` a `65 %` del ancho) y se divide en dos caracteres separados. Finalmente, todas las cajas válidas se ordenan de izquierda a derecha según su coordenada `x`.
+
+\--Image of: --Etapas de la segmentación de caracteres en img03
+
+*Figura 17\. Segmentación de caracteres en img03: umbralado adaptativo, limpieza selectiva, etiquetas y los 6 caracteres ordenados pese a la inclinación diagonal de la placa.*
+
+### 4\. Resultados del punto 2.b
+
+Con esta configuración se logra segmentar correctamente los **6 caracteres en las 12 placas** (72 caracteres individuales extraídos y ordenados de izquierda a derecha).
+
+En particular, los casos críticos quedan resueltos sin comprometer al resto del conjunto:
+
+* En `img01`, el reescalado 3× y el umbralado adaptativo impiden que la `B`, el `8` y el `1` se fusionen con el marco inferior.
+* En `img03`, el margen de tolerancia vertical (`0.30 × h`) junto con el rango estricto de altura consistente (`0.72` a `1.30` de la mediana) conservan el `4` extremo en una placa inclinada y descartan los restos del marco inferior.
+* En `img10`, la detección de pares pegados y el corte por mínimo de proyección vertical separan correctamente los dos dígitos `2` finales (`322`).
+* En `img12`, la limpieza selectiva por geometría evita borrar los caracteres laterales (`B` y `7`) que rozan el borde del recorte.
+
+\--Image of: --Segmentación de caracteres en img10
+
+*Figura 18\. Segmentación de caracteres en img10: separación del par `22` y recorte individual de los 6 caracteres.*
+
+### Conclusiones del punto 2.b
+
+El pasaje de un umbralado global (Otsu) a un umbralado adaptativo gaussiano combinado con reescalado bicúbico 3× resultó clave para trabajar sobre placas de baja resolución: al calcular el umbral en vecindades locales, se evita que el marco claro contamine la binarización de las letras cercanas. Asimismo, la combinación de descriptores geométricos (área, solidez, relación de aspecto, consistencia de altura y alineación vertical) permite descartar restos del marco y de la leyenda superior sin recurrir a reglas rígidas de posición fija.
+
+Como limitación, el algoritmo asume que la placa ya fue recortada con un margen acotado (como el provisto por el punto 2.a) y que los caracteres mantienen contraste claro sobre fondo oscuro. El resultado deja cada símbolo aislado en formato binario y ordenado de izquierda a derecha, listo para alimentar una etapa posterior de reconocimiento óptico de caracteres (OCR) o clasificación por descriptores de forma.
