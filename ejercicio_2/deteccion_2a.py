@@ -1,10 +1,8 @@
 """Detección y segmentación automática de la placa patente del TP2, ejercicio 2.a."""
 from pathlib import Path
-
 import cv2
 import matplotlib
 import numpy as np
-
 matplotlib.use('Agg')  # Guarda las figuras sin abrir ventanas.
 import matplotlib.pyplot as plt
 
@@ -23,7 +21,6 @@ def rect(ancho, alto):
 
 
 def rellenar_huecos(binaria):
-    # Unidad 6, página 29: g = [R_fc(fm)]^c, con el marcador fm igual a 255 - f en el borde y 0 adentro.
     complemento = 255 - binaria
     marcador = np.zeros_like(binaria)
     marcador[[0, -1], :], marcador[:, [0, -1]] = complemento[[0, -1], :], complemento[:, [0, -1]]
@@ -38,23 +35,22 @@ def descriptores(gris, x, y, w, h):
     """Alargamiento, media de la clase oscura y cantidad de caracteres del candidato."""
     # Se mide en el interior del candidato para dejar afuera el marco claro de la placa.
     interior = gris[y + round(h * .15):y + h - round(h * .15), x + round(w * .08):x + w - round(w * .08)]
-    # Unidad 3, página 57: Otsu separa caracteres (clase clara) y fondo (clase oscura, media mu0).
+    # Otsu
     umbral, binaria = cv2.threshold(interior, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
-    # Unidad 6, página 16: la apertura corta los enlaces finos entre los caracteres y el marco.
+    # Apertura 
     binaria = cv2.morphologyEx(binaria, cv2.MORPH_OPEN, rect(2, 2))
-    # Unidad 3, páginas 15 a 19: componentes conectadas con forma de caracter.
+    # Componentes conectadas con forma de caracter.
     _, _, stats, _ = cv2.connectedComponentsWithStats(binaria, connectivity=8)
     caracteres = sum(1 for _, _, cw, ch, _ in stats[1:]
                      if ch >= 0.4 * interior.shape[0] and ASPECTO_CARACTER[0] <= ch / cw <= ASPECTO_CARACTER[1])
-    # Unidad 7, página 22: alargamiento, cociente entre los lados del rectángulo base.
+    # Alargamiento, cociente entre los lados del rectángulo base.
     return w / h, interior[interior <= umbral].mean(), caracteres
 
 
 def detectar_placa(imagen):
     """Devuelve las etapas intermedias, los candidatos y la caja de la placa (o None)."""
     gris = cv2.cvtColor(imagen, cv2.COLOR_BGR2GRAY)
-    # Unidad 6, página 36, y unidad 3, página 58: top-hat (detalles claros más chicos que el
-    # elemento: caracteres y marco) y umbral de Otsu sobre el resultado.
+    # Top-hat y umbral de Otsu sobre el resultado.
     tophat = cv2.morphologyEx(gris, cv2.MORPH_TOPHAT, rect(9, 9))
     _, binaria = cv2.threshold(tophat, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     clausura = cv2.morphologyEx(binaria, cv2.MORPH_CLOSE, rect(7, 3))   # U6 p17: une caracteres.
@@ -63,7 +59,7 @@ def detectar_placa(imagen):
 
     candidatos = []
     for contorno in cv2.findContours(apertura, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)[0]:
-        x, y, w, h = cv2.boundingRect(contorno)  # Unidad 7, página 19: rectángulo base.
+        x, y, w, h = cv2.boundingRect(contorno)  # Rectángulo base.
         if 400 <= w * h <= 8000:
             alargamiento, mu0, caracteres = descriptores(gris, x, y, w, h)
             es_placa = (ALARGAMIENTO[0] <= alargamiento <= ALARGAMIENTO[1]
@@ -104,7 +100,6 @@ def main():
     rutas = sorted((RAIZ / 'Assets').glob('img[0-9][0-9].png'))
     recortes = []
     for ruta in rutas:
-        # imdecode/imencode admiten rutas con tildes en Windows (cv2.imread no).
         imagen = cv2.imdecode(np.fromfile(str(ruta), dtype=np.uint8), cv2.IMREAD_COLOR)
         etapas, candidatos, placa = detectar_placa(imagen)
         print(f'\n{ruta.name}: {len(candidatos)} candidatos')
