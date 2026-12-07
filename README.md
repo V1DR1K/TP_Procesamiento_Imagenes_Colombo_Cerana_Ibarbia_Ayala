@@ -5,13 +5,13 @@ Tomas Colombo, Franco Cerana, Juan manuel Ayala y Manuel Ibarbia.
 
 ## Estado del trabajo
 
-Está resuelto el **problema 1** completo: segmentación automática de monedas y dados de `Assets/monedas.jpg` (1.a), clasificación y conteo de monedas (1.b) y valor de la cara superior de cada dado (1.c). Del problema 2 está resuelto el punto 2.a (detección y segmentación de la placa patente en `Assets/img01.png` a `img12.png`); el punto 2.b está pendiente. El informe en Markdown es parcial y deberá ampliarse a medida que se desarrollen los demás puntos; antes de la entrega debe exportarse a PDF.
+Están resueltos los dos problemas. **Problema 1:** segmentación automática de monedas y dados de `Assets/monedas.jpg` (1.a), clasificación y conteo de monedas (1.b) y valor de la cara superior de cada dado (1.c). **Problema 2:** detección y segmentación de la placa patente en `Assets/img01.png` a `img12.png` (2.a) y segmentación de sus caracteres (2.b). El informe completo está en `informe_TP2.md`; antes de la entrega debe exportarse a PDF.
 
 ## Requisitos
 
 - Python 3.12 (probado con 3.12.10).
 - NumPy 1.26.4 y OpenCV Python Headless 4.10.0.84 para la segmentación.
-- Matplotlib 3.9.2 para los gráficos de los puntos 1.b y 1.c.
+- Matplotlib 3.9.2 para los gráficos y las figuras de las etapas.
 
 En PowerShell, desde la raíz del repositorio, crear el entorno **fuera** de este para mantener la restricción de formatos de la entrega:
 
@@ -70,17 +70,12 @@ Resumen del procedimiento:
 
 Los parámetros se ajustaron a las imágenes suministradas (640 × 360 píxeles) y suponen el formato de patente con fondo negro y caracteres blancos.
 
-## Informe
-
-El informe parcial se edita en `informe_TP2.md` y utiliza las imágenes de `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/` y `Assets/resultados/ejercicio_2a/`. Al completar el trabajo, exportarlo a PDF y verificar que las imágenes se visualicen correctamente. El PDF es obligatorio para la entrega.
-
 ## Ejecutar el ejercicio 2.b
 
-&gt; **Prerrequisito:** haber ejecutado previamente `ejercicio_2/deteccion_2a.py` para generar las placas recortadas en `Assets/resultados/ejercicio_2a/`.
+> **Prerrequisito:** haber ejecutado previamente `ejercicio_2/deteccion_2a.py` para generar las placas recortadas en `Assets/resultados/ejercicio_2a/`.
 
-```
+```powershell
 ../entorno_tp2/Scripts/python ejercicio_2/segmentacion_2b.py
-
 ```
 
 Procesa las placas detectadas (`Assets/resultados/ejercicio_2a/imgXX_placa.png`) y guarda en `Assets/resultados/ejercicio_2b/`, para cada una, la figura con las etapas y los caracteres ordenados (`imgXX_caracteres.png`) y cada carácter recortado individualmente (`imgXX_char_1.png`, etc.). Por consola se informa la cantidad de caracteres segmentados junto con sus coordenadas, tamaño y relación de aspecto.
@@ -92,8 +87,7 @@ Resumen del procedimiento:
 
 ## Informe
 
-El informe parcial se edita en `informe_TP2.md` y utiliza las imágenes de `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/`, `Assets/resultados/ejercicio_2a/` y `Assets/resultados/ejercicio_2b/`. Al completar el trabajo, exportarlo a PDF y verificar que las imágenes se visualicen correctamente. El PDF es obligatorio para la entrega.
-
+El informe se edita en `informe_TP2.md` y utiliza las imágenes de `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/`, `Assets/resultados/ejercicio_2a/` y `Assets/resultados/ejercicio_2b/`. Antes de la entrega, exportarlo a PDF y verificar que las imágenes se visualicen correctamente. El PDF es obligatorio para la entrega.
 
 ## Organización y continuidad
 
@@ -104,7 +98,6 @@ El informe parcial se edita en `informe_TP2.md` y utiliza las imágenes de `Asse
 * `Assets/resultados/ejercicio_1a/`, `Assets/resultados/ejercicio_1bc/`, `Assets/resultados/ejercicio_2a/` y `Assets/resultados/ejercicio_2b/`: resultados reproducibles e imágenes incluidas en el informe.
 * `Assets/monedas.jpg`, `Assets/img01.png` a `Assets/img12.png`: imágenes provistas para los problemas 1 y 2.
 * `material/`: apuntes suministrados, conservados en Markdown para cumplir los formatos de entrega.
-* `Assets/TUIA_PDI_TP2_2026_C2 (1).pdf`: enunciado original; `informe_TP2.md`: informe parcial editable.
-* `documentacion.md`: decisiones de implementación y continuidad.
+* `Assets/TUIA_PDI_TP2_2026_C2 (1).pdf`: enunciado original; `informe_TP2.md`: informe del trabajo.
 
 La entrega solo admite `.jpg`, `.png`, `.py`, `.pdf` y `.md`. Mantener entornos, cachés y archivos temporales fuera del repositorio; verificar los archivos agregados antes de publicar. No se incluyen notebooks ni archivos de dependencias `.txt`.

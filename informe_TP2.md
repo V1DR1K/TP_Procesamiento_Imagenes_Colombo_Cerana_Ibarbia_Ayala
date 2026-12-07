@@ -1,6 +1,6 @@
 # Trabajo práctico 2
 
-## Informe parcial: problemas 1 y 2.a
+## Informe: problemas 1 y 2
 
 **Universidad Nacional de Rosario**  
 Facultad de Ciencias Exactas, Ingeniería y Agrimensura  
@@ -11,7 +11,7 @@ Procesamiento de Imágenes I · 2026
 
 ## Alcance
 
-Se presenta la resolución completa del problema 1: la segmentación automática de las monedas y los dados de la imagen provista (punto 1.a), la clasificación y el conteo de las monedas (punto 1.b) y la determinación del valor de la cara superior de cada dado (punto 1.c). Del problema de patentes se presenta la detección y segmentación automática de la placa (punto 2.a); la segmentación de los caracteres (punto 2.b) queda pendiente.
+Se presenta la resolución completa del problema 1: la segmentación automática de las monedas y los dados de la imagen provista (punto 1.a), la clasificación y el conteo de las monedas (punto 1.b) y la determinación del valor de la cara superior de cada dado (punto 1.c). Del problema de patentes se presenta la detección y segmentación automática de la placa (punto 2.a) y la segmentación de sus caracteres (punto 2.b).
 
 ## Problema y dificultades
 
