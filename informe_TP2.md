@@ -287,7 +287,7 @@ Sobre la imagen binaria limpia se aplica etiquetado de componentes conectadas co
 
 Cuando una componente cumple los criterios de área, altura y solidez pero presenta una relación de aspecto entre `0.50` y `1.1`, se la trata como un par de caracteres pegados horizontalmente. Si su altura y alineación vertical coinciden con la mediana de los caracteres individuales de esa placa, se busca el mínimo de la proyección vertical (suma por columnas) en el tercio central de la caja (`35 %` a `65 %` del ancho) y se divide en dos caracteres separados. Finalmente, todas las cajas válidas se ordenan de izquierda a derecha según su coordenada `x`.
 
-\--Image of: --Etapas de la segmentación de caracteres en img03
+![Etapas de la segmentación de caracteres en img03](Assets/resultados/ejercicio_2b/img03_caracteres.png)
 
 *Figura 17\. Segmentación de caracteres en img03: umbralado adaptativo, limpieza selectiva, etiquetas y los 6 caracteres ordenados pese a la inclinación diagonal de la placa.*
 
@@ -302,7 +302,7 @@ En particular, los casos críticos quedan resueltos sin comprometer al resto del
 * En `img10`, la detección de pares pegados y el corte por mínimo de proyección vertical separan correctamente los dos dígitos `2` finales (`322`).
 * En `img12`, la limpieza selectiva por geometría evita borrar los caracteres laterales (`B` y `7`) que rozan el borde del recorte.
 
-\--Image of: --Segmentación de caracteres en img10
+![Segmentación de caracteres en img10](Assets/resultados/ejercicio_2b/img10_caracteres.png)
 
 *Figura 18\. Segmentación de caracteres en img10: separación del par `22` y recorte individual de los 6 caracteres.*
 
