@@ -28,14 +28,12 @@ UMBRAL_FP_PUNTO = 0.06
 
 
 def factor_forma(contorno):
-    # Unidad 7, página 21: compacidad, independiente del tamaño de la región.
     perimetro = cv2.arcLength(contorno, True)
     return cv2.contourArea(contorno) / perimetro**2 if perimetro > 0 else 0.0
 
 
 def descriptores(contornos):
     """Área y factor de forma de cada región del punto 1.a."""
-    # Unidad 7, página 18: descriptores geométricos (área y perímetro).
     areas = np.array([cv2.contourArea(c) for c in contornos])
     factores = np.array([factor_forma(c) for c in contornos])
     return areas, factores
@@ -43,7 +41,6 @@ def descriptores(contornos):
 
 def clasificar_monedas(areas):
     """Agrupa las áreas en tres clusters y devuelve el tipo de cada moneda y los centros."""
-    # Script PDI_U5_ejemplo_kmeans.py: K-means con OpenCV sobre una matriz float32 de N x 1.
     datos = np.float32(areas).reshape(-1, 1)
     criterio = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 10, 1.0)
     cv2.setRNGSeed(0)                                    # Centros iniciales reproducibles.
@@ -59,14 +56,11 @@ def puntos_dado(gris, contorno):
     """Cuenta los puntos de la cara superior de un dado y devuelve las etapas intermedias."""
     mascara = np.zeros(gris.shape, dtype=np.uint8)
     cv2.drawContours(mascara, [contorno], -1, 255, cv2.FILLED)
-    # Unidad 6, página 12: la erosión quita el borde entre el dado y el fondo.
     mascara = cv2.erode(mascara, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
     x, y, w, h = cv2.boundingRect(contorno)
     recorte = gris[y:y + h, x:x + w]
-    # Unidad 3, página 57: Otsu separa los puntos oscuros de la cara blanca (puntos en 255).
     umbral, binaria = cv2.threshold(recorte, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
     binaria = cv2.bitwise_and(binaria, mascara[y:y + h, x:x + w])
-    # Unidad 3, página 15: etiquetado de componentes conectados.
     n, etiquetas, _, centroides = cv2.connectedComponentsWithStats(binaria, connectivity=8)
     objetos = []
     for i in range(1, n):
